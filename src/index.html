@@ -198,7 +198,7 @@ dash.calc('months',{inputs:['trybe_monthly','pos_monthly','labour','restmix','co
     const sana=N(t.net),rest=N(p.net),sales=sana+rest,labS=hs*wS,labR=hf*wF+hk*wK,salM=sal*Math.min(s1,p1,ld)/dim,lab=labS+labR+salM;
     const fr=Math.min(s1,p1,ld)/dim,sr=(salaries||[]).filter(q=>q.from_month<=key).sort((a,b)=>a.from_month<b.from_month?1:-1)[0],sS=sr?N(sr.sana_salary)*fr:0,sR=sr?N(sr.rest_salary)*fr:0;
     const r2=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
-    out.push({month:key,label:S.mlab(key)+(full?'':(s0>1?' (from '+s0+')':' (to '+Math.min(s1,p1)+')')),full:full?1:0,aligned:aligned?1:0,cover_end:Math.min(s1,p1,ld),
+    out.push({month:key,label:S.mlab(key)+(full?'':(s0>1?' (from '+s0+')':' (to '+Math.min(s1,p1)+')')),full:full?1:0,aligned:aligned?1:0,cover_end:Math.min(s1,p1,ld),s_end:s1,p_end:p1,h_end:ld,
       sana_net:r2(sana),sana_guests:N(t.guests),sana_occ:N(t.occ_pct),sana_per_guest:N(t.net_per_guest),sana_online:N(t.online_pct),sana_lead:N(t.med_lead_h),sana_promo_pct:N(t.promo_pct),
       rest_net:r2(rest),rest_gross:N(p.gross),rest_disc:N(p.discounts),rest_disc_pct:N(p.disc_pct),rest_voids:N(p.voids),rest_refunds:N(p.refunds),rest_checks:N(p.checks),rest_avg_check:N(p.avg_check),rest_food:N(x.rest_food),rest_drinks:N(x.rest_drinks),
       sales:r2(sales),hrs_sana:hs,hrs_floor:hf,hrs_kitchen:hk,hrs_chef:hc,hrs_mgmt:hm,hrs:r2(hrs),
@@ -214,7 +214,7 @@ dash.calc('forecast',{inputs:['months','trybe_monthly','pos_monthly','seasonal']
   const tw=(trybe_monthly||[]).filter(r=>r.kind==='week'&&!/\(to /.test(r.month)).slice(-4),pw=(pos_monthly||[]).filter(r=>r.kind==='week'&&!/to date/.test(r.month)).slice(-4);
   const sDay=tw.length?d3.sum(tw,r=>+r.net)/(tw.length*7):cur.sana_net/cur.cover_end,rDay=pw.length?d3.sum(pw,r=>+r.net)/(pw.length*7):cur.rest_net/cur.cover_end,hDay=cur.hrs/cur.cover_end;
   const out=[];let base=cur,bm=cur.month;
-  if(left>0){base={sana_net:cur.sana_net+sDay*left,rest_net:cur.rest_net+rDay*left,hrs:cur.hrs+hDay*left};
+  if(left>0){const sl=dim-(cur.s_end||cur.cover_end),rl=dim-(cur.p_end||cur.cover_end),hl=dim-(cur.h_end||cur.cover_end);base={sana_net:cur.sana_net+sDay*sl,rest_net:cur.rest_net+rDay*rl,hrs:cur.hrs+cur.hrs/(cur.h_end||cur.cover_end)*hl};
     out.push({month:cur.month,label:S.mlab(cur.month)+' forecast',sana_net:Math.round(base.sana_net),rest_net:Math.round(base.rest_net),sales:Math.round(base.sana_net+base.rest_net),hrs:Math.round(base.hrs)});}
   const ly=k=>{const q=(seasonal||[]).find(r=>r.month===k);return q?+q.rest_net_last_year:null;},b0=ly(S.addM(bm,-12));
   for(let m=S.addM(bm,1);m<='2027-04';m=S.addM(m,1)){const v=ly(S.addM(m,-12));if(!b0||!v)break;const i=1+0.5*(v/b0-1),hi=1+0.5*(i-1);
